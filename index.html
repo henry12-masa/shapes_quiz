@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>図形クイズ</title>
+
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+     crossorigin="anonymous"></script>
+
+<style>
+body{margin:0;font-family:"Yu Gothic",sans-serif;background:#f4fbf7;color:#333}
+header{background:#17805d;color:white;text-align:center;padding:20px}
+.layout{display:grid;grid-template-columns:180px 1fr 180px;gap:20px;max-width:1400px;margin:20px auto;padding:0 12px}
+.ad{background:white;border-radius:12px;padding:10px;min-height:300px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+main{background:white;border-radius:16px;padding:24px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.status{font-weight:bold}
+select{padding:10px;border-radius:8px;font-size:16px}
+.figure{font-size:70px;text-align:center;margin:20px 0}
+.question{font-size:24px;text-align:center;line-height:1.7;margin-bottom:24px;background:#effaf5;padding:18px;border-radius:12px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{border:none;border-radius:12px;padding:16px;font-size:18px;cursor:pointer;transition:.2s}
+.choice-btn{background:#d8f2e8}
+.choice-btn:hover{background:#bce8d7}
+.correct{background:#7bd389!important}
+.wrong{background:#ff8a80!important}
+.result{margin-top:20px;text-align:center;font-size:22px;font-weight:bold;min-height:36px}
+.next-btn,.restart-btn,.start-btn{margin-top:20px;width:100%;background:#17805d;color:white}
+.final{text-align:center;font-size:30px;line-height:1.8}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.ad{min-height:auto}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>図形クイズ</h1>
+  <p>面積・角度・体積・図形の性質を学ぼう！</p>
+</header>
+
+<div class="layout">
+
+  <aside class="ad">
+    <!-- チェス -->
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8398161859137802"
+         data-ad-slot="5599163841"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        問題数：
+        <select id="questionCount">
+          <option value="10">10問</option>
+          <option value="20">20問</option>
+          <option value="30" selected>30問</option>
+        </select>
+      </div>
+      <div class="status" id="status">スタートしてください</div>
+    </div>
+
+    <button class="start-btn" id="startBtn">クイズ開始</button>
+
+    <div id="quizArea" style="display:none;">
+      <div class="figure" id="figure"></div>
+      <div class="question" id="question"></div>
+      <div class="choices" id="choices"></div>
+      <div class="result" id="result"></div>
+      <button class="next-btn" id="nextBtn">次の問題へ</button>
+      <button class="restart-btn" id="restartBtn">もう一度遊ぶ</button>
+    </div>
+  </main>
+
+  <aside class="ad">
+    <!-- チェス -->
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8398161859137802"
+         data-ad-slot="5599163841"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+  </aside>
+
+</div>
+
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+<script>
+const baseQuestions = [
+  {figure:"▲",question:"三角形の内角の和は？",answer:"180度",choices:["90度","180度","270度","360度"]},
+  {figure:"■",question:"正方形の4つの角はすべて何度？",answer:"90度",choices:["45度","60度","90度","120度"]},
+  {figure:"▭",question:"長方形の面積の求め方は？",answer:"たて×よこ",choices:["たて×よこ","たて＋よこ","たて÷よこ","たて−よこ"]},
+  {figure:"●",question:"円のまわりの長さを何という？",answer:"円周",choices:["半径","直径","円周","面積"]},
+  {figure:"●",question:"円の中心から円周までの長さを何という？",answer:"半径",choices:["半径","直径","円周","対角線"]},
+  {figure:"●",question:"円の中心を通り、円の端から端まで結んだ線を何という？",answer:"直径",choices:["半径","直径","弦","接線"]},
+  {figure:"▲",question:"底辺10cm、高さ5cmの三角形の面積は？",answer:"25cm²",choices:["15cm²","25cm²","50cm²","100cm²"]},
+  {figure:"▭",question:"たて6cm、よこ8cmの長方形の面積は？",answer:"48cm²",choices:["14cm²","28cm²","48cm²","96cm²"]},
+  {figure:"■",question:"一辺7cmの正方形の面積は？",answer:"49cm²",choices:["14cm²","28cm²","49cm²","56cm²"]},
+  {figure:"⬠",question:"五角形の辺の数は？",answer:"5本",choices:["4本","5本","6本","8本"]},
+  {figure:"⬡",question:"六角形の辺の数は？",answer:"6本",choices:["5本","6本","7本","8本"]},
+  {figure:"◆",question:"ひし形の4つの辺の長さは？",answer:"すべて等しい",choices:["すべて等しい","2本だけ等しい","全部違う","必ず直角"]},
+  {figure:"▱",question:"平行四辺形の向かい合う辺は？",answer:"平行",choices:["交わる","平行","必ず垂直","曲線"]},
+  {figure:"▲",question:"三角形の面積の求め方は？",answer:"底辺×高さ÷2",choices:["底辺×高さ","底辺×高さ÷2","底辺＋高さ","底辺÷高さ"]},
+  {figure:"●",question:"円の面積の求め方は？",answer:"半径×半径×3.14",choices:["直径×3.14","半径×半径×3.14","半径＋3.14","直径×直径"]},
+  {figure:"□",question:"立方体の面の数は？",answer:"6面",choices:["4面","6面","8面","12面"]},
+  {figure:"□",question:"立方体の辺の数は？",answer:"12本",choices:["6本","8本","12本","16本"]},
+  {figure:"□",question:"立方体の頂点の数は？",answer:"8個",choices:["4個","6個","8個","12個"]},
+  {figure:"▭",question:"直方体の体積の求め方は？",answer:"たて×よこ×高さ",choices:["たて×よこ","たて×よこ×高さ","たて＋よこ＋高さ","高さ÷面積"]},
+  {figure:"▲",question:"正三角形の3つの辺は？",answer:"すべて等しい",choices:["すべて等しい","2本だけ等しい","全部違う","必ず直角"]}
+];
+
+const quizData = [];
+for(let i=1;i<=10;i++){
+  baseQuestions.forEach(q=>{
+    quizData.push({
+      figure:q.figure,
+      question:`【${i}】${q.question}`,
+      answer:q.answer,
+      choices:[...q.choices]
+    });
+  });
+}
+
+let quizzes=[];
+let currentQuiz=0;
+let score=0;
+let answered=false;
+
+const startBtn=document.getElementById("startBtn");
+const quizArea=document.getElementById("quizArea");
+const figureEl=document.getElementById("figure");
+const questionEl=document.getElementById("question");
+const choicesEl=document.getElementById("choices");
+const resultEl=document.getElementById("result");
+const nextBtn=document.getElementById("nextBtn");
+const restartBtn=document.getElementById("restartBtn");
+const statusEl=document.getElementById("status");
+
+function shuffle(array){
+  return array.sort(()=>Math.random()-0.5);
+}
+
+startBtn.onclick=()=>{
+  const count=Number(document.getElementById("questionCount").value);
+  quizzes=shuffle([...quizData]).slice(0,count);
+  currentQuiz=0;
+  score=0;
+  startBtn.style.display="none";
+  quizArea.style.display="block";
+  loadQuiz();
+};
+
+function loadQuiz(){
+  answered=false;
+  resultEl.textContent="";
+  nextBtn.style.display="none";
+  choicesEl.innerHTML="";
+
+  const quiz=quizzes[currentQuiz];
+
+  statusEl.textContent=`第${currentQuiz+1}問 / ${quizzes.length}問 ｜ 正解 ${score}`;
+  figureEl.textContent=quiz.figure;
+  questionEl.textContent=quiz.question;
+
+  shuffle([...quiz.choices]).forEach(choice=>{
+    const btn=document.createElement("button");
+    btn.textContent=choice;
+    btn.className="choice-btn";
+    btn.onclick=()=>checkAnswer(btn,choice);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function checkAnswer(button,selected){
+  if(answered)return;
+  answered=true;
+
+  const correctAnswer=quizzes[currentQuiz].answer;
+  const buttons=choicesEl.querySelectorAll("button");
+
+  buttons.forEach(btn=>{
+    if(btn.textContent===correctAnswer){
+      btn.classList.add("correct");
+    }
+  });
+
+  if(selected===correctAnswer){
+    score++;
+    button.classList.add("correct");
+    resultEl.textContent="正解！";
+  }else{
+    button.classList.add("wrong");
+    resultEl.textContent=`不正解！ 正解は「${correctAnswer}」`;
+  }
+
+  nextBtn.style.display="block";
+}
+
+nextBtn.onclick=()=>{
+  currentQuiz++;
+  if(currentQuiz<quizzes.length){
+    loadQuiz();
+  }else{
+    showFinal();
+  }
+};
+
+restartBtn.onclick=()=>{
+  location.reload();
+};
+
+function showFinal(){
+  figureEl.textContent="";
+  questionEl.innerHTML=`
+    <div class="final">
+      クイズ終了！<br>
+      ${quizzes.length}問中 ${score}問正解！<br><br>
+      ${
+        score===quizzes.length
+        ? "図形マスター！"
+        : score>=quizzes.length*0.7
+        ? "かなり詳しい！"
+        : "復習してもう一度挑戦！"
+      }
+    </div>
+  `;
+  choicesEl.innerHTML="";
+  resultEl.textContent="";
+  nextBtn.style.display="none";
+  restartBtn.style.display="block";
+  statusEl.textContent="終了";
+}
+</script>
+
+</body>
+</html>
